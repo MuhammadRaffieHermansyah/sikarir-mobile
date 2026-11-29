@@ -4,6 +4,9 @@ import 'package:sikarir/core/constants/app_theme.dart';
 import 'package:sikarir/features/auth/data/models/auth_models.dart';
 import 'package:sikarir/features/auth/presentation/providers/auth_provider.dart';
 import 'package:sikarir/features/profile/presentation/pages/change_password_screen.dart';
+import 'package:sikarir/features/auth/presentation/widgets/auth_form_widgets.dart';
+import 'package:sikarir/features/auth/presentation/widgets/auth_headers.dart';
+import 'package:sikarir/features/auth/presentation/widgets/forgot_password_sheet.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -49,7 +52,11 @@ class _LoginScreenState extends State<LoginScreen> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -61,7 +68,9 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             backgroundColor: AppColors.primaryDark,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             margin: const EdgeInsets.all(16),
           ),
         );
@@ -82,11 +91,17 @@ class _LoginScreenState extends State<LoginScreen> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    message.isNotEmpty ? message : 'Gagal masuk. Periksa email & password.',
+                    message.isNotEmpty
+                        ? message
+                        : 'Gagal masuk. Periksa email & password.',
                     style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -94,122 +109,15 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             backgroundColor: Colors.red.shade700,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             margin: const EdgeInsets.all(16),
           ),
         );
       }
     }
   }
-
-  /// Reset sandi dilakukan admin BLK (tanpa email): tampilkan langkah
-  /// yang harus ditempuh pengguna, bukan pesan "link terkirim".
-  void _showForgotPasswordModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: EdgeInsets.only(
-            left: 24,
-            right: 24,
-            top: 24,
-            bottom: MediaQuery.of(context).viewPadding.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Lupa Kata Sandi?',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Atur ulang kata sandi dilakukan oleh admin BLK untuk menjaga keamanan akun Anda.',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
-              ),
-              const SizedBox(height: 16),
-              ..._forgotPasswordSteps.indexed.map(
-                (entry) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                        radius: 12,
-                        backgroundColor: AppColors.primary,
-                        child: Text(
-                          '${entry.$1 + 1}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          entry.$2,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textPrimary,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    elevation: 0,
-                  ),
-                  child: const Text('Mengerti', style: TextStyle(fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  static const _forgotPasswordSteps = [
-    'Hubungi admin BLK (datang ke kantor BLK atau lewat kontak resmi BLK) dan sebutkan email akun Anda.',
-    'Admin akan memberikan kata sandi sementara.',
-    'Masuk memakai kata sandi sementara tersebut, lalu aplikasi akan meminta Anda membuat kata sandi baru.',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -223,80 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: SingleChildScrollView(
           child: Stack(
             children: [
-              // Top Background Gradient Curve
-              Container(
-                height: size.height * 0.38,
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.primaryDark, AppColors.primary, AppColors.primaryLight],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(36),
-                    bottomRight: Radius.circular(36),
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const SizedBox(height: 10),
-                        // App Badge Logo
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.25),
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.workspace_premium_rounded, color: AppColors.mint, size: 18),
-                              SizedBox(width: 8),
-                              Text(
-                                'SIKARIR • BLK CONNECT',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'Portal Karir & Pelatihan Vokasi',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Masuk untuk mengakses pelatihan & lowongan kerja',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            fontSize: 13,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              LoginHeader(height: size.height * 0.38),
 
               // Form Card Overlay
               Padding(
@@ -337,7 +172,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             Spacer(),
-                            Icon(Icons.lock_open_rounded, color: AppColors.primary, size: 20),
+                            Icon(
+                              Icons.lock_open_rounded,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -351,7 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 24),
 
                         // Email Field
-                        _buildInputLabel('Email'),
+                        AuthInputLabel('Email'),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _emailController,
@@ -362,7 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
                           ),
-                          decoration: _inputDecoration(
+                          decoration: authInputDecoration(
                             hintText: 'nama@email.com',
                             prefixIcon: Icons.alternate_email_rounded,
                           ),
@@ -370,7 +209,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             if (value == null || value.trim().isEmpty) {
                               return 'Email wajib diisi';
                             }
-                            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value.trim())) {
+                            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                .hasMatch(value.trim())) {
                               return 'Format email tidak valid';
                             }
                             return null;
@@ -379,7 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 18),
 
                         // Password Field
-                        _buildInputLabel('Kata Sandi'),
+                        AuthInputLabel('Kata Sandi'),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _passwordController,
@@ -391,7 +231,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
                           ),
-                          decoration: _inputDecoration(
+                          decoration: authInputDecoration(
                             hintText: 'Masukkan kata sandi',
                             prefixIcon: Icons.lock_outline_rounded,
                             suffixIcon: IconButton(
@@ -458,7 +298,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const Spacer(),
                             GestureDetector(
-                              onTap: _showForgotPasswordModal,
+                              onTap: () => showForgotPasswordSheet(context),
                               child: const Text(
                                 'Lupa sandi?',
                                 style: TextStyle(
@@ -476,11 +316,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         SizedBox(
                           height: 50,
                           child: ElevatedButton(
-                            onPressed: authProvider.isLoading ? null : _handleLogin,
+                            onPressed: authProvider.isLoading
+                                ? null
+                                : _handleLogin,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
-                              disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.6),
+                              disabledBackgroundColor: AppColors.primary
+                                  .withValues(alpha: 0.6),
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -492,7 +335,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                     width: 22,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2.5,
-                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white,
+                                      ),
                                     ),
                                   )
                                 : const Row(
@@ -507,76 +352,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                       ),
                                       SizedBox(width: 8),
-                                      Icon(Icons.arrow_forward_rounded, size: 18),
+                                      Icon(
+                                        Icons.arrow_forward_rounded,
+                                        size: 18,
+                                      ),
                                     ],
                                   ),
                           ),
                         ),
                         const SizedBox(height: 22),
-
-                        // // Divider
-                        // Row(
-                        //   children: [
-                        //     Expanded(
-                        //       child: Divider(color: Colors.grey.shade200, thickness: 1),
-                        //     ),
-                        //     Padding(
-                        //       padding: const EdgeInsets.symmetric(horizontal: 12),
-                        //       child: Text(
-                        //         'atau masuk dengan',
-                        //         style: TextStyle(
-                        //           fontSize: 12,
-                        //           color: Colors.grey.shade500,
-                        //           fontWeight: FontWeight.w500,
-                        //         ),
-                        //       ),
-                        //     ),
-                        //     Expanded(
-                        //       child: Divider(color: Colors.grey.shade200, thickness: 1),
-                        //     ),
-                        //   ],
-                        // ),
-                        // const SizedBox(height: 18),
-
-                        // // Social Buttons
-                        // Row(
-                        //   children: [
-                        //     Expanded(
-                        //       child: _buildSocialCard(
-                        //         icon: Icons.g_mobiledata_rounded,
-                        //         iconSize: 28,
-                        //         label: 'Google',
-                        //         iconColor: Colors.red.shade600,
-                        //         onTap: () {
-                        //           ScaffoldMessenger.of(context).showSnackBar(
-                        //             const SnackBar(
-                        //               content: Text('Login Google akan segera tersedia'),
-                        //               behavior: SnackBarBehavior.floating,
-                        //             ),
-                        //           );
-                        //         },
-                        //       ),
-                        //     ),
-                        //     const SizedBox(width: 14),
-                        //     Expanded(
-                        //       child: _buildSocialCard(
-                        //         icon: Icons.apple,
-                        //         iconSize: 22,
-                        //         label: 'Apple ID',
-                        //         iconColor: Colors.black87,
-                        //         onTap: () {
-                        //           ScaffoldMessenger.of(context).showSnackBar(
-                        //             const SnackBar(
-                        //               content: Text('Login Apple ID akan segera tersedia'),
-                        //               behavior: SnackBarBehavior.floating,
-                        //             ),
-                        //           );
-                        //         },
-                        //       ),
-                        //     ),
-                        //   ],
-                        // ),
-                        // const SizedBox(height: 24),
 
                         // Register Switch Link
                         Row(
@@ -613,93 +397,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInputLabel(String label) {
-    return Text(
-      label,
-      style: const TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hintText,
-    required IconData prefixIcon,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(
-        fontSize: 13.5,
-        color: AppColors.textMuted,
-        fontWeight: FontWeight.normal,
-      ),
-      filled: true,
-      fillColor: const Color(0xFFF7FAF8),
-      prefixIcon: Icon(prefixIcon, color: AppColors.primary, size: 20),
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.cardBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.cardBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: Colors.red.shade300),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: Colors.red.shade700, width: 1.8),
-      ),
-    );
-  }
-
-  Widget _buildSocialCard({
-    required IconData icon,
-    required double iconSize,
-    required String label,
-    required Color iconColor,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.cardBorder, width: 1),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: iconSize, color: iconColor),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
         ),
       ),
     );
