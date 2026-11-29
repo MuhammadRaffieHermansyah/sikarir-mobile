@@ -470,7 +470,12 @@ class _HomePageState extends State<HomePage> {
             () => context.read<TrainingClassProvider>().fetchClasses(_token),
           )
         else if (classes.isNotEmpty)
-          _buildActiveClassCard(classes.first)
+          _buildActiveClassCard(
+            classes.firstWhere(
+              (c) => c.status == 'berlangsung',
+              orElse: () => classes.first,
+            ),
+          )
         else
           _buildEmptyTrainingCard(),
       ],
