@@ -4,13 +4,13 @@ import 'package:sikarir/core/constants/app_theme.dart';
 import 'package:sikarir/features/attendance/data/models/attendance_model.dart';
 import 'package:sikarir/features/attendance/data/services/location_service.dart';
 import 'package:sikarir/features/attendance/presentation/providers/attendance_provider.dart';
+import 'package:sikarir/features/attendance/presentation/widgets/attendance_history_tab.dart';
 import 'package:sikarir/features/attendance/presentation/widgets/attendance_cards.dart';
 import 'package:sikarir/features/attendance/presentation/widgets/attendance_class_card.dart';
 import 'package:sikarir/features/attendance/presentation/widgets/attendance_clock_card.dart';
 import 'package:sikarir/features/attendance/presentation/widgets/attendance_stat_row.dart';
 import 'package:sikarir/features/attendance/presentation/widgets/izin_sakit_sheet.dart';
 import 'package:sikarir/features/attendance/presentation/widgets/location_check_sheet.dart';
-import 'package:sikarir/features/attendance/utils/attendance_formatters.dart';
 import 'package:sikarir/features/auth/presentation/providers/auth_provider.dart';
 import 'package:sikarir/features/instructor/data/models/attendance_session_model.dart';
 import 'package:sikarir/features/profile/presentation/providers/peserta_provider.dart';
@@ -98,7 +98,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   // ─── Aksi presensi ──────────────────────────────────────────────────────
 
   Future<void> _handlePresensiHadir(
-      BuildContext ctx, TrainingClassModel kelas) async {
+    BuildContext ctx,
+    TrainingClassModel kelas,
+  ) async {
     final provider = ctx.read<AttendanceProvider>();
     final token = _token;
     final pesertaId = _resolvePesertaId();
@@ -123,7 +125,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   Future<void> _handleIzinSakit(
-      BuildContext ctx, String type, TrainingClassModel kelas) async {
+    BuildContext ctx,
+    String type,
+    TrainingClassModel kelas,
+  ) async {
     final provider = ctx.read<AttendanceProvider>();
     final token = _token;
     final pesertaId = _resolvePesertaId();
@@ -154,8 +159,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         elevation: 0,
         leading: Navigator.canPop(context)
             ? IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.textPrimary, size: 20),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: AppColors.textPrimary,
+                  size: 20,
+                ),
                 onPressed: () => Navigator.pop(context),
               )
             : null,
@@ -174,7 +182,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.primary,
           indicatorWeight: 2.5,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          labelStyle: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
           tabs: const [
             Tab(text: 'Presensi Hari Ini'),
             Tab(text: 'Riwayat Kehadiran'),
@@ -185,7 +196,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         controller: _tabController,
         children: [
           _buildTodayTab(),
-          _buildHistoryTab(),
+          AttendanceHistoryTab(onRefresh: _refresh),
         ],
       ),
     );
@@ -216,7 +227,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 const SizedBox(height: 14),
                 if (provider.errorMessage != null) ...[
                   AttendanceErrorCard(
-                      message: provider.errorMessage!, onRetry: _refresh),
+                    message: provider.errorMessage!,
+                    onRetry: _refresh,
+                  ),
                   const SizedBox(height: 14),
                 ],
                 _buildSectionTitle(active.length),
@@ -247,7 +260,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           Text(
             '$count kelas berlangsung',
             style: const TextStyle(
-                fontSize: 12, color: AppColors.textSecondary),
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
           ),
       ],
     );
@@ -270,7 +285,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         ],
         const AttendanceInfoNote(
           icon: Icons.event_busy_rounded,
-          text: 'Belum ada kelas pelatihan yang sedang berlangsung, '
+          text:
+              'Belum ada kelas pelatihan yang sedang berlangsung, '
               'sehingga presensi belum dapat dilakukan.',
         ),
       ];
@@ -282,15 +298,17 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       final today = provider.todayRecordFor(kelas.jadwalId);
       final target = _targetFor(kelas, session);
       if (cards.isNotEmpty) cards.add(const SizedBox(height: 12));
-      cards.add(AttendanceClassCard(
-        kelas: kelas,
-        session: session,
-        sessionChecked: provider.sessionChecked(kelas.id),
-        today: today,
-        locationLabel: target.label,
-        radiusMeter: target.radiusMeter,
-        actions: _actionsFor(context, provider, kelas, today),
-      ));
+      cards.add(
+        AttendanceClassCard(
+          kelas: kelas,
+          session: session,
+          sessionChecked: provider.sessionChecked(kelas.id),
+          today: today,
+          locationLabel: target.label,
+          radiusMeter: target.radiusMeter,
+          actions: _actionsFor(context, provider, kelas, today),
+        ),
+      );
     }
     return cards;
   }
@@ -311,7 +329,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       return const [
         _CardNote(
           icon: Icons.cloud_off_rounded,
-          text: 'Status presensi hari ini belum dapat diperiksa. '
+          text:
+              'Status presensi hari ini belum dapat diperiksa. '
               'Tarik layar ke bawah untuk mencoba lagi.',
         ),
       ];
@@ -322,7 +341,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     if (!provider.sessionChecked(kelas.id)) {
       masuk = const _CardNote(
         icon: Icons.cloud_off_rounded,
-        text: 'Status sesi presensi belum dapat diperiksa. '
+        text:
+            'Status sesi presensi belum dapat diperiksa. '
             'Tarik layar ke bawah untuk mencoba lagi.',
       );
     } else if (provider.openSessionFor(kelas.id) == null) {
@@ -359,8 +379,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     return ElevatedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 22),
-      label: Text(label,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+      label: Text(
+        label,
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+      ),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -372,288 +394,27 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   Widget _izinSakitButton(
-      BuildContext context, String type, TrainingClassModel kelas) {
+    BuildContext context,
+    String type,
+    TrainingClassModel kelas,
+  ) {
     final isIzin = type == 'izin';
     final color = isIzin ? AppColors.orangeText : Colors.blue.shade700;
     return OutlinedButton.icon(
       onPressed: () => _handleIzinSakit(context, type, kelas),
-      icon: Icon(isIzin ? Icons.mail_outline_rounded : Icons.healing_rounded,
-          size: 18),
-      label: Text(isIzin ? 'Izin' : 'Sakit',
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+      icon: Icon(
+        isIzin ? Icons.mail_outline_rounded : Icons.healing_rounded,
+        size: 18,
+      ),
+      label: Text(
+        isIzin ? 'Izin' : 'Sakit',
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+      ),
       style: OutlinedButton.styleFrom(
         foregroundColor: color,
         side: BorderSide(color: color),
         minimumSize: const Size.fromHeight(44),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
-  }
-
-  // ─── Tab 2: Riwayat ──────────────────────────────────────────────────────
-
-  Widget _buildHistoryTab() {
-    return Consumer<AttendanceProvider>(
-      builder: (context, provider, _) {
-        if (provider.isLoading && !provider.historyLoaded) {
-          return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary));
-        }
-
-        // Gagal memuat & belum pernah ada data → error + retry,
-        // bukan "Belum ada riwayat".
-        if (!provider.historyLoaded && provider.errorMessage != null) {
-          return _buildHistoryError(provider.errorMessage!);
-        }
-
-        return Column(
-          children: [
-            _buildEligibilityCard(provider),
-            _buildFilterChips(provider),
-            Expanded(child: _buildHistoryList(provider)),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildHistoryError(String message) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off_rounded,
-                size: 44, color: AppColors.textSecondary),
-            const SizedBox(height: 12),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 13, color: AppColors.textSecondary)),
-            const SizedBox(height: 12),
-            ElevatedButton.icon(
-              onPressed: _refresh,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Coba Lagi'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEligibilityCard(AttendanceProvider provider) {
-    final hasData = provider.hasAttendanceData;
-    final pct = provider.attendancePercentage;
-    final isMemenuhi = provider.memenuhiSyarat == true;
-    final minPct = provider.minimumPercentage.toStringAsFixed(0);
-
-    final title = !hasData
-        ? 'Belum Ada Data Kehadiran'
-        : (provider.statusKelayakan?.isNotEmpty == true
-            ? '${provider.statusKelayakan} (${pct.toStringAsFixed(0)}%)'
-            : (isMemenuhi
-                ? 'Memenuhi Syarat Sertifikasi (${pct.toStringAsFixed(0)}%)'
-                : 'Kehadiran Belum Memenuhi (${pct.toStringAsFixed(0)}%)'));
-    final desc = !hasData
-        ? 'Status kelayakan akan tampil setelah ada catatan presensi. Syarat minimal kehadiran adalah $minPct%.'
-        : (isMemenuhi
-            ? 'Tingkat kehadiran Anda memenuhi syarat minimal $minPct% untuk kelulusan dan uji kompetensi BNSP.'
-            : 'Syarat minimal kehadiran adalah $minPct% untuk dapat mengikuti ujian sertifikasi.');
-
-    const warnBg = Color(0xFFFFF7ED);
-    const warnBorder = Color(0xFFFFEDD5);
-    const warnIcon = Color(0xFFEA580C);
-    const warnTitle = Color(0xFF9A3412);
-    const warnDesc = Color(0xFFC2410C);
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isMemenuhi ? AppColors.mintBg : warnBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isMemenuhi ? AppColors.mint : warnBorder),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isMemenuhi ? Colors.white : warnBorder,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              isMemenuhi ? Icons.verified_user_rounded : Icons.warning_amber_rounded,
-              color: isMemenuhi ? AppColors.mintDark : warnIcon,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: isMemenuhi ? AppColors.mintDark : warnTitle,
-                    )),
-                const SizedBox(height: 2),
-                Text(desc,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: isMemenuhi
-                          ? AppColors.mintDark.withValues(alpha: 0.8)
-                          : warnDesc,
-                    )),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFilterChips(AttendanceProvider provider) {
-    const filters = ['Semua', 'hadir', 'izin', 'sakit', 'alpha'];
-    const labels = {
-      'Semua': 'Semua',
-      'hadir': 'Hadir',
-      'izin': 'Izin',
-      'sakit': 'Sakit',
-      'alpha': 'Alpa',
-    };
-
-    return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: filters.map((f) {
-            final isSelected = provider.selectedFilter == f;
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: () => provider.setFilter(f),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primary : const Color(0xFFF0F4F2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    labels[f] ?? f,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-
-  /// Daftar riwayat dikelompokkan per bulan, dengan muat-lebih-banyak.
-  Widget _buildHistoryList(AttendanceProvider provider) {
-    final items = provider.attendanceList;
-
-    // Susun entri: header bulan (String) + item presensi.
-    final entries = <Object>[];
-    String? lastMonth;
-    for (final item in items) {
-      final d = tryParseApiDate(item.date);
-      if (d != null) {
-        final month = formatMonthYear(d);
-        if (month != lastMonth) {
-          entries.add(month);
-          lastMonth = month;
-        }
-      }
-      entries.add(item);
-    }
-    final showFooter = provider.hasMore || provider.isLoadingMore;
-
-    return RefreshIndicator(
-      color: AppColors.primary,
-      onRefresh: _refresh,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (n) {
-          if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
-            provider.loadMore(_token);
-          }
-          return false;
-        },
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          itemCount: (entries.isEmpty ? 1 : entries.length) + (showFooter ? 1 : 0),
-          itemBuilder: (_, i) {
-            if (entries.isEmpty && i == 0) {
-              return const Padding(
-                padding: EdgeInsets.only(top: 64),
-                child: Center(
-                  child: Text('Belum ada riwayat presensi.',
-                      style: TextStyle(
-                          color: AppColors.textSecondary, fontSize: 13)),
-                ),
-              );
-            }
-            if (i >= entries.length) return _buildLoadMoreFooter(provider);
-
-            final e = entries[i];
-            if (e is String) {
-              return Padding(
-                padding: const EdgeInsets.only(top: 4, bottom: 10),
-                child: Text(e,
-                    style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textSecondary)),
-              );
-            }
-            return AttendanceHistoryCard(item: e as AttendanceItem);
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLoadMoreFooter(AttendanceProvider provider) {
-    if (provider.isLoadingMore) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
-        child: Center(
-          child: SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(
-                strokeWidth: 2.5, color: AppColors.primary),
-          ),
-        ),
-      );
-    }
-    return Center(
-      child: TextButton(
-        onPressed: () => provider.loadMore(_token),
-        child: Text(
-          provider.loadMoreFailed
-              ? 'Gagal memuat. Ketuk untuk coba lagi'
-              : 'Muat riwayat lebih lama',
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
       ),
     );
   }
@@ -686,11 +447,14 @@ class _CardNote extends StatelessWidget {
           Icon(icon, size: 18, color: AppColors.orangeText),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(text,
-                style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.orangeText)),
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.orangeText,
+              ),
+            ),
           ),
         ],
       ),
