@@ -54,8 +54,45 @@ class TrainingClassModel {
     return s.length >= 5 ? s.substring(0, 5) : '';
   }
 
+  /// Tanggal ISO dari API (`2026-09-30T00:00:00.000000Z`) dipotong menjadi `2026-09-30`.
+  static String _tanggal(dynamic v) {
+    final text = v.toString();
+    return RegExp(r'^\d{4}-\d{2}-\d{2}T').hasMatch(text) ? text.substring(0, 10) : text;
+  }
+
   static double? _num(dynamic v) =>
       v == null ? null : (v is num ? v.toDouble() : double.tryParse(v.toString()));
+
+  /// Status kelas untuk tampilan mobile: `berlangsung`, `akan_datang`, atau `selesai`.
+  ///
+  /// Backend menyimpan status pendaftaran (`terdaftar`, `aktif`, `lulus`, `tidak lulus`),
+  /// sedangkan jalannya kelas ada di status jadwal (`tersedia`, `berlangsung`, `selesai`).
+  /// Kelulusan didahulukan, lalu status jadwal, lalu status pendaftaran.
+  static String statusTampilan(dynamic statusKelas, dynamic statusJadwal) {
+    final kelas = (statusKelas ?? '').toString().trim().toLowerCase();
+    final jadwal = (statusJadwal ?? '').toString().trim().toLowerCase();
+
+    if (const {'lulus', 'tidak lulus', 'tidak_lulus', 'selesai'}.contains(kelas)) {
+      return 'selesai';
+    }
+    switch (jadwal) {
+      case 'selesai':
+        return 'selesai';
+      case 'berlangsung':
+        return 'berlangsung';
+      case 'tersedia':
+        return 'akan_datang';
+    }
+    switch (kelas) {
+      case 'berlangsung':
+      case 'akan_datang':
+        return kelas;
+      case 'terdaftar':
+        return 'akan_datang';
+      default:
+        return 'berlangsung';
+    }
+  }
 
   factory TrainingClassModel.fromMap(Map<String, dynamic> map) {
     final rawMaterials = map['materi'] ?? map['materials'] ?? [];
@@ -82,12 +119,12 @@ class TrainingClassModel {
       category: (pelatihan?['kategori'] ?? map['kategori'] ?? map['kejuruan'] ?? 'Pelatihan Kejuruan').toString(),
       instructor: (instrukturUser?['name'] ?? instruktur?['nama'] ?? map['instruktur'] ?? map['pengajar'] ?? 'Instruktur BLK').toString(),
       room: (ruangan?['nama_ruangan'] ?? map['ruangan'] ?? map['room'] ?? 'Workshop BLK').toString(),
-      startDate: (jadwal?['tanggal_mulai'] ?? map['tanggal_mulai'] ?? map['start_date'] ?? '01 September 2026').toString(),
-      endDate: (jadwal?['tanggal_selesai'] ?? map['tanggal_selesai'] ?? map['end_date'] ?? '30 Oktober 2026').toString(),
+      startDate: _tanggal(jadwal?['tanggal_mulai'] ?? map['tanggal_mulai'] ?? map['start_date'] ?? '01 September 2026'),
+      endDate: _tanggal(jadwal?['tanggal_selesai'] ?? map['tanggal_selesai'] ?? map['end_date'] ?? '30 Oktober 2026'),
       totalSessions: total.toInt(),
       completedSessions: completed.toInt(),
       progress: (map['progress'] != null) ? (map['progress'] as num).toDouble() : calcProgress,
-      status: (map['status'] ?? 'berlangsung').toString().toLowerCase(),
+      status: statusTampilan(map['status'], jadwal?['status']),
       description: (pelatihan?['deskripsi_pelatihan'] ?? map['deskripsi'] ?? map['description'] ?? 'Pelatihan berbasis kompetensi industri berstandar SKKNI & BNSP.').toString(),
       materials: materialList,
       // Kolom backend pada jadwal_pelatihan: lokasi_latitude, lokasi_longitude, radius_meter
