@@ -26,6 +26,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>siKarir memakai lokasi Anda untuk memastikan presensi dilakukan di tempat pelatihan.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>siKarir memakai kamera untuk mengambil pas foto profil dan foto bukti izin atau sakit.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>siKarir membuka galeri untuk memilih pas foto profil dan foto bukti izin atau sakit.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
