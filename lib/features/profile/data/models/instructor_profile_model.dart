@@ -6,8 +6,9 @@ class InstructorProfile {
   final String name;
   final String email;
   final String phone;
-  final String bio;
-  final String expertise;
+
+  /// Bidang keahlian 1–3 yang diatur admin BLK di web, urut dari bidang utama.
+  final List<String> expertiseFields;
   final String? photo;
 
   const InstructorProfile({
@@ -15,19 +16,11 @@ class InstructorProfile {
     this.name = '',
     this.email = '',
     this.phone = '',
-    this.bio = '',
-    this.expertise = '',
+    this.expertiseFields = const [],
     this.photo,
   });
 
   String? get photoUrl => FileUrl.resolve(photo);
-
-  /// Keahlian sebagai daftar (dipisah koma).
-  List<String> get expertiseList => expertise
-      .split(',')
-      .map((e) => e.trim())
-      .where((e) => e.isNotEmpty)
-      .toList();
 
   factory InstructorProfile.fromMap(Map<String, dynamic> map) {
     final data = map['data'] is Map
@@ -35,14 +28,19 @@ class InstructorProfile {
         : map;
     final user = data['user'] is Map ? data['user'] as Map : const {};
     String s(dynamic v) => v == null ? '' : v.toString();
+    final bidang = data['bidang_keahlian'];
 
     return InstructorProfile(
       id: s(data['id_instruktur'] ?? data['id']),
       name: s(data['nama'] ?? data['name'] ?? user['name']),
       email: s(data['email'] ?? user['email']),
       phone: s(data['nomor_wa']),
-      bio: s(data['bio']),
-      expertise: s(data['keahlian']),
+      expertiseFields: bidang is List
+          ? bidang
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty)
+                .toList()
+          : const [],
       photo: data['foto'] == null || data['foto'].toString().isEmpty
           ? null
           : data['foto'].toString(),

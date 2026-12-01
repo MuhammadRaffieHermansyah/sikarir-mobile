@@ -221,7 +221,7 @@ class _InstructorProfileTabState extends State<InstructorProfileTab> {
           _MenuTile(
             icon: Icons.edit_outlined,
             title: 'Ubah Profil',
-            subtitle: 'Nama, foto, bio, dan keahlian',
+            subtitle: 'Nama, foto, dan nomor WhatsApp',
             onTap: _edit,
           ),
           _MenuTile(
@@ -279,9 +279,12 @@ class _InstructorProfileTabState extends State<InstructorProfileTab> {
     return [
       const SizedBox(height: 4),
       if (p.phone.isNotEmpty) row(Icons.phone_outlined, 'WhatsApp', p.phone),
-      if (p.expertiseList.isNotEmpty)
-        row(Icons.star_outline_rounded, 'Keahlian', p.expertiseList.join(', ')),
-      if (p.bio.isNotEmpty) row(Icons.notes_rounded, 'Bio', p.bio),
+      if (p.expertiseFields.isNotEmpty)
+        row(
+          Icons.star_outline_rounded,
+          'Bidang keahlian',
+          p.expertiseFields.join(', '),
+        ),
     ];
   }
 }
