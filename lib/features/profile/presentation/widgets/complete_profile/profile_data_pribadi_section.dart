@@ -50,6 +50,9 @@ class ProfileDataPribadiSection extends StatelessWidget {
             if (v.trim().length < 3) {
               return 'Nama minimal 3 karakter';
             }
+            if (v.trim().length > 150) {
+              return 'Nama maksimal 150 karakter';
+            }
             return null;
           },
         ),

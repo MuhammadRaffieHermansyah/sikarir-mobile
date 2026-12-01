@@ -166,7 +166,7 @@ class _InstructorProfileEditScreenState
                       'Nama lengkap',
                       icon: Icons.person_outline_rounded,
                     ),
-                    maxLength: 100,
+                    maxLength: 150,
                     validator: (v) => (v == null || v.trim().isEmpty)
                         ? 'Nama wajib diisi'
                         : null,
