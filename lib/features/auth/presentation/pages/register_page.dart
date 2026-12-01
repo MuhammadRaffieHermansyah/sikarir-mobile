@@ -234,6 +234,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             if (value.trim().length < 3) {
                               return 'Nama minimal 3 karakter';
                             }
+                            // Sama dengan RegisterRequest di backend.
+                            if (value.trim().length > 150) {
+                              return 'Nama maksimal 150 karakter';
+                            }
+                            if (!RegExp(r"^[a-zA-Z\s.,'\-]+$")
+                                .hasMatch(value.trim())) {
+                              return 'Nama tidak boleh berisi angka/simbol';
+                            }
                             return null;
                           },
                         ),
@@ -281,7 +289,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             color: AppColors.textPrimary,
                           ),
                           decoration: authInputDecoration(
-                            hintText: 'Minimal 6 karakter',
+                            hintText: 'Minimal 8 karakter',
                             prefixIcon: Icons.lock_outline_rounded,
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -302,8 +310,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             if (value == null || value.isEmpty) {
                               return 'Kata sandi wajib diisi';
                             }
-                            if (value.length < 6) {
-                              return 'Kata sandi minimal 6 karakter';
+                            if (value.length < 8) {
+                              return 'Kata sandi minimal 8 karakter';
                             }
                             return null;
                           },
