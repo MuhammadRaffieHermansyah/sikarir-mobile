@@ -26,3 +26,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # iOS memakai CocoaPods (bukan Swift Package Manager) supaya macro izin
+  # permission_handler di ios/Podfile berlaku.
+  config:
+    enable-swift-package-manager: false
