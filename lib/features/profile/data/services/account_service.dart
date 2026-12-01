@@ -98,8 +98,6 @@ class AccountService {
   Future<InstructorProfile> updateInstructorProfile({
     required String name,
     required String phone,
-    required String bio,
-    required String expertise,
     String? photoPath,
     String? token,
   }) {
@@ -108,9 +106,7 @@ class AccountService {
           http.MultipartRequest('POST', Uri.parse(ApiConstants.instrukturMe))
             ..headers.addAll(_headers(token, json: false))
             ..fields['nama'] = name
-            ..fields['nomor_wa'] = phone
-            ..fields['bio'] = bio
-            ..fields['keahlian'] = expertise;
+            ..fields['nomor_wa'] = phone;
       if (photoPath != null) {
         request.files.add(await http.MultipartFile.fromPath('foto', photoPath));
       }
@@ -127,12 +123,7 @@ class AccountService {
         return InstructorProfile.fromMap(Map<String, dynamic>.from(decoded));
       }
       // Server hanya membalas pesan sukses: pakai data yang dikirim.
-      return InstructorProfile(
-        name: name,
-        phone: phone,
-        bio: bio,
-        expertise: expertise,
-      );
+      return InstructorProfile(name: name, phone: phone);
     }, 'Gagal menyimpan profil.');
   }
 }

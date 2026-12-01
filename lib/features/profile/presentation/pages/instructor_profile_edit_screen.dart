@@ -31,8 +31,6 @@ class _InstructorProfileEditScreenState
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.initial.name);
   late final _phone = TextEditingController(text: widget.initial.phone);
-  late final _bio = TextEditingController(text: widget.initial.bio);
-  late final _expertise = TextEditingController(text: widget.initial.expertise);
   late final AccountService _service = widget.service ?? AccountService();
   XFile? _photo;
   bool _saving = false;
@@ -42,8 +40,6 @@ class _InstructorProfileEditScreenState
   void dispose() {
     _name.dispose();
     _phone.dispose();
-    _bio.dispose();
-    _expertise.dispose();
     super.dispose();
   }
 
@@ -67,8 +63,6 @@ class _InstructorProfileEditScreenState
       final result = await _service.updateInstructorProfile(
         name: _name.text.trim(),
         phone: _phone.text.trim(),
-        bio: _bio.text.trim(),
-        expertise: _expertise.text.trim(),
         photoPath: _photo?.path,
         token: auth.token,
       );
@@ -88,8 +82,9 @@ class _InstructorProfileEditScreenState
           name: result.name,
           email: result.email.isNotEmpty ? result.email : widget.initial.email,
           phone: result.phone,
-          bio: result.bio,
-          expertise: result.expertise,
+          expertiseFields: result.expertiseFields.isNotEmpty
+              ? result.expertiseFields
+              : widget.initial.expertiseFields,
           photo: result.photo ?? widget.initial.photo,
         ),
       );
@@ -115,7 +110,7 @@ class _InstructorProfileEditScreenState
       backgroundColor: AppColors.background,
       appBar: const InstructorAppBar(
         title: 'Ubah Profil',
-        subtitle: 'Nama, foto, bio, dan keahlian',
+        subtitle: 'Nama, foto, dan nomor WhatsApp',
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -202,20 +197,17 @@ class _InstructorProfileEditScreenState
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
-                    controller: _expertise,
-                    maxLength: 200,
+                    initialValue: widget.initial.expertiseFields.isEmpty
+                        ? 'Belum diatur'
+                        : widget.initial.expertiseFields.join(', '),
+                    enabled: false,
+                    maxLines: null,
                     decoration: _decoration(
-                      'Keahlian (opsional)',
-                      hint: 'Pisahkan dengan koma, mis. HTML, Laravel',
+                      'Bidang keahlian (diatur admin BLK)',
                       icon: Icons.star_outline_rounded,
                     ),
                   ),
-                  TextFormField(
-                    controller: _bio,
-                    maxLines: 4,
-                    maxLength: 500,
-                    decoration: _decoration('Bio singkat (opsional)'),
-                  ),
+                  const SizedBox(height: 14),
                 ],
               ),
             ),
