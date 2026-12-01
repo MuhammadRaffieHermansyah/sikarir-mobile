@@ -3,10 +3,17 @@ class ApiConstants {
 
   static const String ipConfig = '192.168.0.7';
 
-  static const String baseUrl = 'http://$ipConfig:8000/api';
+  /// Alamat server. Default ke server lokal ([ipConfig]); untuk hosting build dengan
+  /// `--dart-define=SERVER_URL=https://domain-hosting` (tanpa "/" di akhir).
+  static const String serverUrl = String.fromEnvironment(
+    'SERVER_URL',
+    defaultValue: 'http://$ipConfig:8000',
+  );
+
+  static const String baseUrl = '$serverUrl/api';
 
   /// Base URL untuk file storage (gambar, dokumen, dll.)
-  static const String storageUrl = 'http://$ipConfig:8000/storage';
+  static const String storageUrl = '$serverUrl/storage';
 
   /// Helper: jika [path] sudah URL lengkap, kembalikan apa adanya (menyesuaikan host jika localhost).
   /// Jika path relatif (dari DB), prefix dengan storageUrl dan bersihkan slash/storage duplikat.
@@ -15,11 +22,11 @@ class ApiConstants {
 
     String cleaned = path.trim();
 
-    // Normalisasi localhost/127.0.0.1 ke host ipConfig jika URL dibangkitkan dari backend Laravel
-    if (cleaned.contains('localhost:8000')) {
-      cleaned = cleaned.replaceAll('localhost:8000', '$ipConfig:8000');
-    } else if (cleaned.contains('127.0.0.1:8000')) {
-      cleaned = cleaned.replaceAll('127.0.0.1:8000', '$ipConfig:8000');
+    // Normalisasi localhost/127.0.0.1 ke alamat server jika URL dibangkitkan dari backend Laravel
+    if (cleaned.contains('http://localhost:8000')) {
+      cleaned = cleaned.replaceAll('http://localhost:8000', serverUrl);
+    } else if (cleaned.contains('http://127.0.0.1:8000')) {
+      cleaned = cleaned.replaceAll('http://127.0.0.1:8000', serverUrl);
     }
 
     if (cleaned.startsWith('http://') || cleaned.startsWith('https://')) {
