@@ -127,7 +127,7 @@ class TrainingClassModel {
       status: statusTampilan(map['status'], jadwal?['status']),
       description: (pelatihan?['deskripsi_pelatihan'] ?? map['deskripsi'] ?? map['description'] ?? 'Pelatihan berbasis kompetensi industri berstandar SKKNI & BNSP.').toString(),
       materials: materialList,
-      // Kolom backend pada jadwal_pelatihan: lokasi_latitude, lokasi_longitude, radius_meter
+      // Titik presensi BLK dari config backend, dikirim API jadwal sebagai lokasi_latitude, lokasi_longitude, radius_meter
       latitude: _num(jadwal?['lokasi_latitude'] ?? map['lokasi_latitude']),
       longitude: _num(jadwal?['lokasi_longitude'] ?? map['lokasi_longitude']),
       radiusMeter: _num(jadwal?['radius_meter'] ?? map['radius_meter'])?.round(),

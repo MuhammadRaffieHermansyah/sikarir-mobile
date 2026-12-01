@@ -76,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
 
-      // Akun baru direset admin BLK: wajib ganti sandi sementara.
+      // Sandi sementara dari admin BLK (reset sandi atau akun instruktur baru): wajib diganti.
       if (authProvider.user?.mustChangePassword ?? false) {
         navigator.push(
           MaterialPageRoute(
