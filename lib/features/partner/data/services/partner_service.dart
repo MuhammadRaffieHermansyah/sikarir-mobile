@@ -49,7 +49,18 @@ class PartnerService {
             ? decoded['data']
             : (decoded['mitra'] is List ? decoded['mitra'] : []));
 
-    return list.whereType<Map>().map((e) => PartnerModel.fromMap(Map<String, dynamic>.from(e))).toList();
+    return list
+        .whereType<Map>()
+        .where(_terverifikasi)
+        .map((e) => PartnerModel.fromMap(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  /// Hanya mitra yang sudah diverifikasi admin BLK yang ditampilkan ke peserta.
+  /// Mitra berstatus pending atau ditolak (`is_verified` false) disembunyikan.
+  static bool _terverifikasi(Map mitra) {
+    final v = mitra['is_verified'];
+    return v == true || v == 1 || v == '1' || v == 'true';
   }
 }
 

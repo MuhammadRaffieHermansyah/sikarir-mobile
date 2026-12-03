@@ -90,6 +90,16 @@ class TrainingClassProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Kelas yang masih dijalani peserta (berlangsung atau akan datang).
+  /// Backend hanya mengizinkan satu pelatihan pada satu waktu, jadi selama
+  /// kelas ini ada, pendaftaran pelatihan lain akan ditolak.
+  TrainingClassModel? get kelasBerjalan {
+    for (final c in _classes) {
+      if (c.status != 'selesai') return c;
+    }
+    return null;
+  }
+
   bool isUserEnrolled(String pelatihanId, [String? jadwalId]) {
     return _classes.any((c) =>
         (c.pelatihanId.isNotEmpty && c.pelatihanId == pelatihanId) ||
