@@ -48,37 +48,15 @@ class TrainingClassService {
           return [];
         }
 
-        // Ambil jadwal jika ada untuk memetakan id_jadwal aktif
-        Map<String, String> jadwalMap = {};
-        try {
-          final jadwalRes = await client
-              .get(
-                Uri.parse(ApiConstants.jadwalPelatihan),
-                headers: _headers(token),
-              )
-              .timeout(const Duration(seconds: 20));
-          if (jadwalRes.statusCode == 200) {
-            final decodedJadwal = json.decode(jadwalRes.body);
-            final List jList = decodedJadwal is List
-                ? decodedJadwal
-                : (decodedJadwal['data'] is List ? decodedJadwal['data'] : []);
-            for (final j in jList) {
-              if (j is Map) {
-                final pId = j['id_pelatihan']?.toString();
-                final jId = j['id_jadwal']?.toString();
-                if (pId != null && jId != null && !jadwalMap.containsKey(pId)) {
-                  jadwalMap[pId] = jId;
-                }
-              }
-            }
-          }
-        } catch (_) {}
+        // /api/pelatihan tidak membawa jadwal, jadi jadwal diambil terpisah.
+        final jadwalMap = await _jadwalPerPelatihan(token);
 
         return list.map((e) {
           final map = Map<String, dynamic>.from(e as Map);
           final pId = (map['id_pelatihan'] ?? map['id'])?.toString();
-          if (pId != null && jadwalMap.containsKey(pId) && map['id_jadwal'] == null) {
-            map['id_jadwal'] = jadwalMap[pId];
+          final jadwal = pId == null ? null : jadwalMap[pId];
+          if (jadwal != null && map['jadwal'] == null && map['id_jadwal'] == null) {
+            map['jadwal'] = jadwal;
           }
           return TrainingCatalogModel.fromMap(map);
         }).toList();
@@ -141,6 +119,59 @@ class TrainingClassService {
       if (e is Exception) rethrow;
       throw Exception('Gagal memproses pendaftaran pelatihan. Silakan coba lagi beberapa saat.');
     }
+  }
+
+  /// Jadwal yang mewakili tiap program (kunci: id_pelatihan) untuk katalog.
+  ///
+  /// Backend hanya menerima pendaftaran ke jadwal berstatus `tersedia`, jadi jadwal
+  /// itu yang didahulukan (yang paling awal mulai). Bila tidak ada, dipakai jadwal
+  /// terbaru apa pun statusnya supaya katalog menampilkan status sebenarnya
+  /// (berlangsung/selesai) dan tombol daftar tidak aktif.
+  Future<Map<String, Map<String, dynamic>>> _jadwalPerPelatihan(String? token) async {
+    final semua = <Map<String, dynamic>>[];
+    try {
+      var page = 1;
+      var lastPage = 1;
+      do {
+        final res = await client
+            .get(
+              Uri.parse(ApiConstants.jadwalPelatihan)
+                  .replace(queryParameters: {'page': '$page'}),
+              headers: _headers(token),
+            )
+            .timeout(const Duration(seconds: 20));
+        if (res.statusCode != 200) break;
+        final decoded = json.decode(res.body);
+        final List jList = decoded is List
+            ? decoded
+            : (decoded['data'] is List ? decoded['data'] : []);
+        semua.addAll(jList.whereType<Map>().map((j) => Map<String, dynamic>.from(j)));
+        final meta = decoded is Map ? decoded['meta'] : null;
+        lastPage = int.tryParse('${meta is Map ? meta['last_page'] : 1}') ?? 1;
+        page++;
+      } while (page <= lastPage && page <= 10);
+    } catch (_) {
+      // Katalog tetap tampil walau jadwal gagal dimuat; tombol daftar menjadi nonaktif.
+    }
+
+    final hasil = <String, Map<String, dynamic>>{};
+    for (final j in semua) {
+      final pId = j['id_pelatihan']?.toString();
+      if (pId == null || j['id_jadwal'] == null) continue;
+      final lama = hasil[pId];
+      if (lama == null || _lebihCocok(j, lama)) hasil[pId] = j;
+    }
+    return hasil;
+  }
+
+  static bool _lebihCocok(Map<String, dynamic> baru, Map<String, dynamic> lama) {
+    final baruTersedia = baru['status'] == 'tersedia';
+    final lamaTersedia = lama['status'] == 'tersedia';
+    if (baruTersedia != lamaTersedia) return baruTersedia;
+    final mulaiBaru = '${baru['tanggal_mulai'] ?? ''}';
+    final mulaiLama = '${lama['tanggal_mulai'] ?? ''}';
+    // Sama-sama tersedia: yang paling dekat mulai. Selain itu: yang terbaru.
+    return baruTersedia ? mulaiBaru.compareTo(mulaiLama) < 0 : mulaiBaru.compareTo(mulaiLama) > 0;
   }
 
   /// Ambil kelas saya yang diikuti oleh user login (/api/kelas-pelatihan/me)

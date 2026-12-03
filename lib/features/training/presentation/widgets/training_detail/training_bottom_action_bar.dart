@@ -27,6 +27,8 @@ class TrainingBottomActionBar extends StatelessWidget {
         model?.isEnrolled ??
         trainingProvider.isUserEnrolled(pelatihanId, jadwalId);
     final isFull = (model != null && model!.remainingQuota <= 0);
+    final isClosed = model != null && !model!.pendaftaranDibuka;
+    final isDisabled = isFull || isClosed;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -84,11 +86,11 @@ class TrainingBottomActionBar extends StatelessWidget {
                           ),
                         );
                       }
-                    : (isFull ? null : onDaftar),
+                    : (isDisabled ? null : onDaftar),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isEnrolled
                       ? AppColors.mintDark
-                      : (isFull ? Colors.grey.shade400 : AppColors.primary),
+                      : (isDisabled ? Colors.grey.shade400 : AppColors.primary),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -102,7 +104,7 @@ class TrainingBottomActionBar extends StatelessWidget {
                     Icon(
                       isEnrolled
                           ? Icons.check_circle_rounded
-                          : (isFull
+                          : (isDisabled
                                 ? Icons.block_rounded
                                 : Icons.app_registration_rounded),
                       size: 18,
@@ -111,7 +113,9 @@ class TrainingBottomActionBar extends StatelessWidget {
                     Text(
                       isEnrolled
                           ? 'Sudah Terdaftar (Lihat Kelas)'
-                          : (isFull ? 'Kuota Penuh' : 'Daftar Sekarang'),
+                          : (isClosed
+                                ? model!.alasanTutup
+                                : (isFull ? 'Kuota Penuh' : 'Daftar Sekarang')),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
