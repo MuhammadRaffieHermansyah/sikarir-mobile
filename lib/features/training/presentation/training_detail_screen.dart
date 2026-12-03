@@ -103,6 +103,30 @@ class _TrainingDetailScreenState extends State<TrainingDetailScreen> {
       return;
     }
 
+    final berjalan = trainingProvider.kelasBerjalan;
+    if (berjalan != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Anda masih mengikuti pelatihan "${berjalan.title}". '
+            'Pendaftaran pelatihan baru bisa dilakukan setelah pelatihan tersebut selesai.',
+          ),
+          backgroundColor: AppColors.orange,
+          action: SnackBarAction(
+            label: 'Buka Kelas',
+            textColor: Colors.white,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const MyClassesScreen()),
+              );
+            },
+          ),
+        ),
+      );
+      return;
+    }
+
     if (widget.model != null && widget.model!.remainingQuota <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

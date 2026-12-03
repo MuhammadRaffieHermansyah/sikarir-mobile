@@ -51,6 +51,23 @@ void main() {
 
       expect(await service.getPartners('token'), isEmpty);
     });
+
+    test('mitra pending atau ditolak tidak ikut tampil', () async {
+      final service = PartnerService(
+        client: _respons(
+          200,
+          '{"data": ['
+          '{"id_mitra": 1, "nama_perusahaan": "PT Terverifikasi", "is_verified": true},'
+          '{"id_mitra": 2, "nama_perusahaan": "PT Pending", "is_verified": false},'
+          '{"id_mitra": 3, "nama_perusahaan": "PT Lama"}'
+          ']}',
+        ),
+      );
+
+      final mitra = await service.getPartners('token');
+
+      expect(mitra.map((m) => m.name), ['PT Terverifikasi']);
+    });
   });
 
   group('Jadwal tanpa data contoh', () {

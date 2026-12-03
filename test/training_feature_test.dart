@@ -205,6 +205,9 @@ void main() {
       expect(provider.allClasses.length, 1);
       expect(provider.allCatalog.length, 2);
 
+      // Kelas berstatus berlangsung → peserta belum boleh daftar pelatihan lain.
+      expect(provider.kelasBerjalan, isNotNull);
+
       // Item 1 should have isEnrolled == true because user is enrolled in pelatihanId '1'
       final catalogItems = provider.catalog;
       final item1 = catalogItems.firstWhere((c) => c.id == '1');

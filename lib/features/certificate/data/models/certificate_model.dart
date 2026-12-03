@@ -26,19 +26,11 @@ class CertificateModel {
   factory CertificateModel.fromMap(Map<String, dynamic> map) {
     final jadwal = map['jadwal'] as Map<String, dynamic>?;
     final pelatihan = jadwal?['pelatihan'] as Map<String, dynamic>?;
-    final admin = map['admin'] as Map<String, dynamic>?;
-    final adminUser = admin?['user'] as Map<String, dynamic>?;
 
-    // Issuer name
+    // Penerbit: API tidak lagi mengirim data admin (dibuang di PR web #104).
     String issuerName = (map['penerbit'] ?? map['lembaga'] ?? map['issuer'] ?? '').toString();
     if (issuerName.isEmpty) {
-      if (admin?['nama_admin'] != null && admin!['nama_admin'].toString().isNotEmpty) {
-        issuerName = 'Balai Latihan Kerja (BLK) - ${admin['nama_admin']}';
-      } else if (adminUser?['name'] != null && adminUser!['name'].toString().isNotEmpty) {
-        issuerName = 'Balai Latihan Kerja (BLK) - ${adminUser['name']}';
-      } else {
-        issuerName = 'Balai Latihan Kerja (BLK) & BNSP';
-      }
+      issuerName = 'Balai Latihan Kerja (BLK) & BNSP';
     }
 
     // Judul sertifikat
