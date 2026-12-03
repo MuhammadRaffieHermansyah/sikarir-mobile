@@ -42,7 +42,7 @@ class HomeJobSection extends StatelessWidget {
             ),
             GestureDetector(
               onTap: () {
-                onSwitchTab?.call(2); // Pindah ke tab Lowongan
+                onSwitchTab?.call(3); // Pindah ke tab Lowongan
               },
               child: const Text(
                 'Pusat Karir',
@@ -235,7 +235,7 @@ class HomeJobSection extends StatelessWidget {
                         height: 32,
                         child: ElevatedButton(
                           onPressed: () {
-                            onSwitchTab?.call(2); // Buka di tab Lowongan
+                            onSwitchTab?.call(3); // Buka di tab Lowongan
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,

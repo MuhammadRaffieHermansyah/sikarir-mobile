@@ -51,13 +51,13 @@ class HomeStatsRow extends StatelessWidget {
         'val': certCount.toString().padLeft(2, '0'),
         'label': 'Sertifikat\nResmi',
         'color': AppColors.primary,
-        'onTap': () => onSwitchTab?.call(3),
+        'onTap': () => onSwitchTab?.call(4), // Tab Sertifikat
       },
       {
         'val': jobsCount.toString().padLeft(2, '0'),
         'label': 'Peluang\nKerja',
         'color': AppColors.orange,
-        'onTap': () => onSwitchTab?.call(2),
+        'onTap': () => onSwitchTab?.call(3), // Tab Lowongan
       },
     ];
 
