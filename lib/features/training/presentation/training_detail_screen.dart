@@ -62,7 +62,7 @@ class _TrainingDetailScreenState extends State<TrainingDetailScreen> {
   String get targetJadwalId =>
       (widget.model?.jadwalId != null && widget.model!.jadwalId!.isNotEmpty)
       ? widget.model!.jadwalId!
-      : (widget.jadwalId ?? widget.id ?? widget.model?.id ?? '1');
+      : (widget.jadwalId ?? '');
   String get targetPelatihanId => widget.model?.id ?? widget.id ?? '1';
 
   Future<void> _handleDaftarPelatihan() async {
@@ -73,6 +73,17 @@ class _TrainingDetailScreenState extends State<TrainingDetailScreen> {
           content: Text(
             'Silakan login terlebih dahulu untuk mendaftar pelatihan.',
           ),
+          backgroundColor: AppColors.orange,
+        ),
+      );
+      return;
+    }
+
+    // Tanpa jadwal berstatus tersedia, backend pasti menolak; jangan kirim id lain sebagai id jadwal.
+    if (targetJadwalId.isEmpty || (widget.model != null && !widget.model!.pendaftaranDibuka)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pendaftaran program ini belum dibuka. Silakan cek kembali nanti.'),
           backgroundColor: AppColors.orange,
         ),
       );

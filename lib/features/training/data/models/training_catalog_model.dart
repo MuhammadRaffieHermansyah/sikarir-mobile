@@ -45,6 +45,17 @@ class TrainingCatalogModel {
     this.isEnrolled = false,
   });
 
+  /// Program punya jadwal yang masih menerima pendaftaran. Backend hanya menerima
+  /// pendaftaran ke jadwal berstatus `tersedia`.
+  bool get pendaftaranDibuka => (jadwalId ?? '').isNotEmpty && status == 'tersedia';
+
+  /// Label tombol daftar saat pendaftaran tidak dibuka.
+  String get alasanTutup {
+    if ((jadwalId ?? '').isEmpty) return 'Belum Ada Jadwal';
+    if (status == 'berlangsung') return 'Sedang Berlangsung';
+    return 'Pendaftaran Ditutup';
+  }
+
   factory TrainingCatalogModel.fromMap(Map<String, dynamic> map) {
     final idPelatihan = (map['id_pelatihan'] ?? map['id'] ?? map['_id'] ?? '').toString();
 

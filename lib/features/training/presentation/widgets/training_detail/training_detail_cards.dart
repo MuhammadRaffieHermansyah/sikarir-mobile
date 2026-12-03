@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sikarir/core/constants/app_theme.dart';
+import 'package:sikarir/features/attendance/utils/attendance_formatters.dart';
 
 /// Kartu jadwal kelas tatap muka.
 class TrainingScheduleCard extends StatelessWidget {
@@ -51,7 +52,7 @@ class TrainingScheduleCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  endDate.isNotEmpty ? '$startDate – $endDate' : startDate,
+                  endDate.isNotEmpty ? '${_tanggal(startDate)} – ${_tanggal(endDate)}' : _tanggal(startDate),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -205,4 +206,10 @@ class TrainingFacilitiesCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tanggal API (2026-12-30) jadi "30 Desember 2026"; teks lain (mis. "Segera") apa adanya.
+String _tanggal(String raw) {
+  final d = tryParseApiDate(raw);
+  return d == null ? raw : formatLongDate(d);
 }
